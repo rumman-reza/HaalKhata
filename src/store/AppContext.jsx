@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState } fro
 import { bn, en } from '../i18n/strings'
 import { products as seedProducts, categories as seedCategories, units } from '../data/products'
 import { customers as seedCustomers } from '../data/customers'
-import { makeTodaySales } from '../data/sales'
+import { makePastSales, makeTodaySales } from '../data/sales'
 
 // In-memory app state for the static mockup.
 // Nothing is saved: refreshing the page resets everything to the sample data.
@@ -37,7 +37,7 @@ export function AppProvider({ children }) {
     }
   }
   const [products, setProducts] = useState(seedProducts)
-  const [sales, setSales] = useState(makeTodaySales)
+  const [sales, setSales] = useState(() => [...makePastSales(), ...makeTodaySales()])
   const [payments, setPayments] = useState([])
   const [categories, setCategories] = useState(seedCategories)
   const [customers, setCustomers] = useState(seedCustomers)

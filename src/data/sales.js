@@ -35,3 +35,50 @@ export function makeTodaySales() {
     }
   })
 }
+
+// Invented sales for the 21 days before today, so "past summaries" can be tried.
+// Day 9 is left out on purpose (shop closed), and nothing exists before day 21 (app not used yet).
+export const PAST_DAYS = 21
+const SKIPPED_DAYS = [9]
+
+function rng(seed) {
+  let a = seed
+  return () => {
+    a |= 0
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+export function makePastSales() {
+  const now = new Date()
+  const out = []
+  for (let back = 1; back <= PAST_DAYS; back++) {
+    if (SKIPPED_DAYS.includes(back)) continue
+    const rand = rng(back * 7919)
+    const count = 9 + Math.floor(rand() * 6) // 9–14 memos
+    for (let i = 0; i < count; i++) {
+      const lines = []
+      const n = 1 + Math.floor(rand() * 3)
+      for (let k = 0; k < n; k++) {
+        const p = products[Math.floor(rand() * products.length)]
+        if (lines.some((l) => l.id === p.id)) continue
+        const step = p.unit === 'kg' ? 0.5 : 1
+        const qty = step * (1 + Math.floor(rand() * (p.unit === 'kg' ? 5 : 3)))
+        lines.push({ id: p.id, qty, price: p.price, cost: p.cost })
+      }
+      const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() - back, 8 + Math.floor(rand() * 13), Math.floor(rand() * 60)).getTime()
+      out.push({
+        id: `past-${back}-${i}`,
+        at,
+        mode: rand() < 0.25 ? 'baki' : 'cash',
+        items: lines,
+        total: Math.round(lines.reduce((s, l) => s + l.price * l.qty, 0)),
+        sample: true,
+      })
+    }
+  }
+  return out
+}

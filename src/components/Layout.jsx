@@ -43,26 +43,31 @@ function Header() {
   )
 }
 
-// Shop name on the left, today's date on the right. Tap to open today's summary.
+// Shop name on the left, today's date on the right, and a button to open today's summary.
 function ShopBar() {
-  const { shopTitle, locale } = useApp()
+  const { shopTitle, locale, t } = useApp()
   const navigate = useNavigate()
   const date = new Date().toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })
   return (
-    <button
-      onClick={() => navigate('/today')}
-      className="flex w-full items-center justify-between gap-3 border-b border-sage-light bg-cream-light px-4 py-2.5 text-left active:bg-cream-dark"
-    >
-      <span className="flex min-w-0 items-center gap-2 text-[17px] font-bold">
-        <Store size={20} className="shrink-0 text-sage-dark" />
-        <span className="truncate">{shopTitle}</span>
-      </span>
-      <span className="flex shrink-0 items-center gap-1.5 text-[15px] font-semibold text-ink-soft">
-        <CalendarDays size={18} />
-        {date}
+    <div className="border-b border-sage-light bg-cream-light px-4 pb-2.5 pt-2.5">
+      <div className="flex items-center justify-between gap-3">
+        <span className="flex min-w-0 items-center gap-2 text-[17px] font-bold">
+          <Store size={20} className="shrink-0 text-sage-dark" />
+          <span className="truncate">{shopTitle}</span>
+        </span>
+        <span className="flex shrink-0 items-center gap-1.5 text-[15px] font-semibold text-ink-soft">
+          <CalendarDays size={18} />
+          {date}
+        </span>
+      </div>
+      <button
+        onClick={() => navigate('/today')}
+        className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-mustard py-2 text-[16px] font-bold active:bg-mustard-dark"
+      >
+        <BarChart3 size={19} /> {t('todayTitle')}
         <ChevronRight size={18} />
-      </span>
-    </button>
+      </button>
+    </div>
   )
 }
 

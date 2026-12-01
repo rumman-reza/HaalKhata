@@ -224,6 +224,16 @@ export const bn = {
   trendingTag: 'ট্রেন্ডিং',
   analysisTitle: 'বিশ্লেষণ ও গ্রাফ',
   orderListTitle: 'অর্ডার তালিকা',
+  // past summaries
+  pastSummary: 'আগের হিসাব',
+  pastDayTitle: 'সেদিনের হিসাব',
+  pickDate: 'তারিখ বেছে নিন',
+  showSummary: 'হিসাব দেখুন',
+  yesterday: 'গতকাল',
+  noDataDay: 'এই দিনের কোনো তথ্য নেই',
+  noDataHint: (d) => `আপনার প্রথম হিসাব ${d} থেকে আছে`,
+  soldItemsTitleDay: 'সেদিন যা যা বিক্রি হয়েছে',
+  salesListTitleDay: 'সেদিনের মেমো',
 }
 
 export const en = {
@@ -441,4 +451,14 @@ export const en = {
   trendingTag: 'Trending',
   analysisTitle: 'Analysis & charts',
   orderListTitle: 'Order list',
+  // past summaries
+  pastSummary: 'Past days',
+  pastDayTitle: "That day's summary",
+  pickDate: 'Pick a date',
+  showSummary: 'Show summary',
+  yesterday: 'Yesterday',
+  noDataDay: 'No data available for this day',
+  noDataHint: (d) => `Your records start from ${d}`,
+  soldItemsTitleDay: 'Sold that day',
+  salesListTitleDay: "That day's memos",
 }

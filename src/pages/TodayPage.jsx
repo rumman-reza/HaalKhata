@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { Banknote, TrendingUp } from 'lucide-react'
 import { useApp } from '../store/AppContext'
-import { Card, PageTitle, ProductIcon, SampleTag } from '../components/ui'
+import { Card, PageTitle, SampleTag } from '../components/ui'
 
 function Row({ label, value, bold, tone, hint, sign }) {
   const color = { ok: 'text-ok', warn: 'text-warn', alert: 'text-alert' }[tone] ?? ''
@@ -102,55 +102,6 @@ export default function TodayPage() {
               </section>
             </div>
 
-            {/* calculations */}
-            <Card>
-              <h3 className="mb-1 text-lg font-bold">{t('calcTitle')}</h3>
-              <Row label={t('totalSales')} value={taka(d.revenue)} />
-              <Row label={t('costOfGoods')} value={taka(d.cost)} sign="−" />
-              <div className="my-1 border-t border-sage-light" />
-              <Row label={t('profit')} value={taka(d.profit)} bold tone="ok" sign="=" />
-              <Row label={t('profitMargin')} value={`${num(Math.round(d.margin * 10) / 10)}%`} />
-              <p className="text-xs text-ink-soft">{t('profitNote')}</p>
-
-              <div className="my-3 border-t border-dashed border-sage" />
-              <Row label={t('cashSales')} value={taka(d.cashSales)} />
-              <Row label={t('bakiGiven')} value={taka(d.bakiGiven)} tone="warn" />
-              {d.collected > 0 && <Row label={t('bakiCollected')} value={taka(d.collected)} />}
-              <Row label={t('cashInHand')} value={taka(d.cashInHand)} bold hint={t('cashInHandHint')} />
-
-              <div className="my-3 border-t border-dashed border-sage" />
-              <Row label={t('salesCount')} value={num(d.todays.length)} />
-              <Row label={t('avgSale')} value={taka(d.avg)} />
-              {d.top && <Row label={t('topItem')} value={name(productById(d.top.id))} />}
-            </Card>
-
-            {/* how many of each product was sold */}
-            <section>
-              <h3 className="mb-2 text-lg font-bold text-sage-dark">
-                {t('soldPerProduct')} <span className="text-sm font-semibold text-ink-soft">({num(d.items.length)})</span>
-              </h3>
-              <ul className="card divide-y divide-sage-light/60">
-                {d.items.map((i) => {
-                  const p = productById(i.id)
-                  return (
-                    <li key={i.id} className="flex items-center gap-3 p-3">
-                      <ProductIcon product={p} size="sm" />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-[16px] font-semibold">{name(p)}</p>
-                        <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-cream">
-                          <div className="h-full rounded-full bg-mustard" style={{ width: `${Math.max(6, (i.amount / d.items[0].amount) * 100)}%` }} />
-                        </div>
-                      </div>
-                      <div className="shrink-0 text-right">
-                        <p className="text-lg font-bold leading-tight">{qty(p, Math.round(i.qty * 100) / 100)}</p>
-                        <p className="text-sm text-ink-soft">{taka(i.amount)}</p>
-                      </div>
-                    </li>
-                  )
-                })}
-              </ul>
-            </section>
-
             {/* memo-style list of everything sold today */}
             <section>
               <h3 className="mb-2 text-lg font-bold text-sage-dark">{t('soldItemsTitle')}</h3>
@@ -195,6 +146,28 @@ export default function TodayPage() {
                 ))}
               </ul>
             </section>
+
+            {/* calculations */}
+            <Card>
+              <h3 className="mb-1 text-lg font-bold">{t('calcTitle')}</h3>
+              <Row label={t('totalSales')} value={taka(d.revenue)} />
+              <Row label={t('costOfGoods')} value={taka(d.cost)} sign="−" />
+              <div className="my-1 border-t border-sage-light" />
+              <Row label={t('profit')} value={taka(d.profit)} bold tone="ok" sign="=" />
+              <Row label={t('profitMargin')} value={`${num(Math.round(d.margin * 10) / 10)}%`} />
+              <p className="text-xs text-ink-soft">{t('profitNote')}</p>
+
+              <div className="my-3 border-t border-dashed border-sage" />
+              <Row label={t('cashSales')} value={taka(d.cashSales)} />
+              <Row label={t('bakiGiven')} value={taka(d.bakiGiven)} tone="warn" />
+              {d.collected > 0 && <Row label={t('bakiCollected')} value={taka(d.collected)} />}
+              <Row label={t('cashInHand')} value={taka(d.cashInHand)} bold hint={t('cashInHandHint')} />
+
+              <div className="my-3 border-t border-dashed border-sage" />
+              <Row label={t('salesCount')} value={num(d.todays.length)} />
+              <Row label={t('avgSale')} value={taka(d.avg)} />
+              {d.top && <Row label={t('topItem')} value={name(productById(d.top.id))} />}
+            </Card>
           </>
         )}
       </div>

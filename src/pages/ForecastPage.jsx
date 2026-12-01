@@ -127,7 +127,12 @@ export default function ForecastPage() {
 
         {/* What to buy */}
         <section>
-          <h3 className="mb-2 text-xl font-bold">{t('whatToBuy')}</h3>
+          <div className="mb-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <h3 className="text-xl font-bold">{t('whatToBuy')}</h3>
+            <span className="flex items-center gap-1 text-sm font-semibold text-warn">
+              <Sparkles size={14} className="shrink-0 self-center" /> ({t('whatToBuyNote')})
+            </span>
+          </div>
           <ul className="space-y-2">
             {[...toBuy, ...enough].map((r) => (
               <BuyRow key={r.p.id} r={r} />

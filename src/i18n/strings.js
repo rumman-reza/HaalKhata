@@ -213,6 +213,7 @@ export const bn = {
   noSalesToday: 'আজ এখনও কোনো বিক্রি হয়নি',
   profitNote: 'মুনাফা = বিক্রির দাম − কেনা দাম',
   // order list (restock page)
+  whatToBuyNote: 'এআই পরামর্শ – সর্বোচ্চ মুনাফার জন্য',
   orderMenuTitle: 'আমার অর্ডার তালিকা',
   orderMenuHint: 'পরিমাণ বদলান, বাদ দিন বা নতুন পণ্য যোগ করুন',
   addToOrder: 'পণ্য যোগ করুন',
@@ -429,6 +430,7 @@ export const en = {
   noSalesToday: 'No sales yet today',
   profitNote: 'Profit = selling price − buying price',
   // order list (restock page)
+  whatToBuyNote: 'AI suggestions for maximum profit',
   orderMenuTitle: 'My order list',
   orderMenuHint: 'Change amounts, remove items or add new products',
   addToOrder: 'Add product',

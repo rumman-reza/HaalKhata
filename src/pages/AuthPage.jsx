@@ -33,6 +33,7 @@ export default function AuthPage() {
   const [shopName, setShopName] = useState('')
   const [owner, setOwner] = useState('')
   const [type, setType] = useState('grocery')
+  const [demoShop, setDemoShop] = useState('')
   const [errors, setErrors] = useState({})
 
   if (shop) return <Navigate to="/" replace />
@@ -65,7 +66,7 @@ export default function AuthPage() {
   }
 
   const enterDemo = () => {
-    login({ phone: '', shopName: '', owner: '', type: 'grocery' })
+    login({ phone: '', shopName: demoShop.trim(), owner: '', type: 'grocery' })
     navigate('/', { replace: true })
   }
 
@@ -73,22 +74,24 @@ export default function AuthPage() {
 
   return (
     <div className="no-scrollbar mx-auto flex h-full max-w-[430px] flex-col overflow-y-auto bg-cream shadow-2xl">
-      {/* hero */}
-      <div className="relative shrink-0 rounded-b-[36px] bg-sage px-5 pb-16 pt-4">
-        <div className="flex justify-end">
+      {/* hero (compact, so the demo box below stays on screen) */}
+      <div className="relative shrink-0 rounded-b-[32px] bg-sage px-5 pb-14 pt-4">
+        <div className="flex items-start justify-between">
+          <div className="flex items-center gap-3">
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-mustard text-ink shadow-card">
+              <BookOpenText size={30} strokeWidth={2.2} />
+            </span>
+            <div>
+              <h1 className="text-[30px] font-bold leading-none text-white">{t('appName')}</h1>
+              <p className="mt-1 text-[15px] font-semibold text-cream">{t('authTagline')}</p>
+            </div>
+          </div>
           <LangToggle />
-        </div>
-        <div className="mt-2 flex flex-col items-center text-center">
-          <span className="flex h-20 w-20 items-center justify-center rounded-3xl bg-mustard text-ink shadow-card">
-            <BookOpenText size={42} strokeWidth={2.2} />
-          </span>
-          <h1 className="mt-3 text-[38px] font-bold leading-tight text-white">{t('appName')}</h1>
-          <p className="text-lg font-semibold text-cream">{t('authTagline')}</p>
         </div>
       </div>
 
       {/* form card */}
-      <form onSubmit={submit} noValidate className="card relative -mt-10 mx-4 space-y-4 p-5">
+      <form onSubmit={submit} noValidate className="card relative -mt-9 mx-4 space-y-3.5 p-5">
         <Segmented
           items={[
             { id: 'login', label: t('tabLogin') },
@@ -195,11 +198,20 @@ export default function AuthPage() {
       </form>
 
       {/* demo entry */}
-      <div className="mx-4 mb-6 mt-4 shrink-0 text-center">
-        <button onClick={enterDemo} className="w-full rounded-2xl border-2 border-sage py-3 text-lg font-bold text-ink active:bg-cream-dark">
+      <div className="mx-4 mb-6 mt-4 shrink-0 rounded-2xl border-2 border-dashed border-sage bg-cream-light p-4">
+        <Field label={t('demoShopName')} icon={Store}>
+          <input
+            className="input pl-12"
+            value={demoShop}
+            onChange={(e) => setDemoShop(e.target.value)}
+            placeholder={t('demoShopPh')}
+            maxLength={30}
+          />
+        </Field>
+        <button onClick={enterDemo} className="mt-3 w-full rounded-2xl border-2 border-sage bg-sage py-3 text-lg font-bold text-white active:bg-sage-dark">
           {t('demoBtn')}
         </button>
-        <p className="mt-2 text-sm text-ink-soft">{t('demoNote')}</p>
+        <p className="mt-2 text-center text-sm text-ink-soft">{t('demoNote')}</p>
       </div>
       <Toast />
     </div>

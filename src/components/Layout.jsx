@@ -1,13 +1,17 @@
 import { useState } from 'react'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { AlertTriangle, ChevronDown, ChevronRight, ShoppingBag, Package, TrendingUp, Flame, UserRound, BarChart3 } from 'lucide-react'
+import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { AlertTriangle, ChevronDown, ChevronRight, ShoppingBag, Package, TrendingUp, Flame, UserRound, BarChart3, LogOut } from 'lucide-react'
 import { useApp } from '../store/AppContext'
+import { LangToggle } from './ui'
 
 export default function Layout() {
-  const { t } = useApp()
+  const { t, shop } = useApp()
   const { pathname } = useLocation()
   // Full-screen sub pages hide the bottom bar so their main button has room.
   const hideNav = pathname === '/checkout' || pathname === '/products/new'
+
+  // Not logged in yet: send to the login screen first.
+  if (!shop) return <Navigate to="/login" replace />
 
   return (
     <div className="mx-auto flex h-full max-w-[430px] flex-col bg-cream shadow-2xl">
@@ -24,18 +28,16 @@ export default function Layout() {
 }
 
 function Header() {
-  const { lang, setLang, t } = useApp()
+  const { logout, t } = useApp()
   return (
     <header className="flex items-center justify-between bg-sage px-4 py-3">
       <h1 className="text-[26px] font-bold leading-none text-white">{t('appName')}</h1>
-      <button
-        onClick={() => setLang(lang === 'bn' ? 'en' : 'bn')}
-        className="flex items-center rounded-full bg-cream p-1 text-sm font-bold"
-        aria-label="Switch language"
-      >
-        <span className={`rounded-full px-3 py-1 ${lang === 'bn' ? 'bg-sage text-white' : 'text-ink'}`}>বাং</span>
-        <span className={`rounded-full px-3 py-1 ${lang === 'en' ? 'bg-sage text-white' : 'text-ink'}`}>EN</span>
-      </button>
+      <div className="flex items-center gap-2">
+        <LangToggle />
+        <button onClick={logout} className="rounded-full bg-cream p-2 text-ink active:bg-cream-dark" aria-label={t('logout')}>
+          <LogOut size={20} />
+        </button>
+      </div>
     </header>
   )
 }
@@ -127,7 +129,7 @@ function BottomNav() {
   )
 }
 
-function Toast() {
+export function Toast() {
   const { toast } = useApp()
   if (!toast) return null
   return (

@@ -113,3 +113,17 @@ export function SampleTag() {
 export function Card({ className = '', children }) {
   return <section className={`card p-4 ${className}`}>{children}</section>
 }
+
+export function LangToggle() {
+  const { lang, setLang } = useApp()
+  return (
+    <button
+      onClick={() => setLang(lang === 'bn' ? 'en' : 'bn')}
+      className="flex items-center rounded-full bg-cream p-1 text-sm font-bold"
+      aria-label="Switch language"
+    >
+      <span className={`rounded-full px-3 py-1 ${lang === 'bn' ? 'bg-sage text-white' : 'text-ink'}`}>বাং</span>
+      <span className={`rounded-full px-3 py-1 ${lang === 'en' ? 'bg-sage text-white' : 'text-ink'}`}>EN</span>
+    </button>
+  )
+}

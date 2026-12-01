@@ -11,6 +11,30 @@ const dict = { bn, en }
 
 export function AppProvider({ children }) {
   const [lang, setLang] = useState('bn')
+  // Static mockup: "logged in" is just a flag kept for this browser tab. No real account exists.
+  const [shop, setShop] = useState(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem('haalkhata-shop'))
+    } catch {
+      return null
+    }
+  })
+  const login = (info) => {
+    setShop(info)
+    try {
+      sessionStorage.setItem('haalkhata-shop', JSON.stringify(info))
+    } catch {
+      /* storage may be unavailable; the flag still works in memory */
+    }
+  }
+  const logout = () => {
+    setShop(null)
+    try {
+      sessionStorage.removeItem('haalkhata-shop')
+    } catch {
+      /* ignore */
+    }
+  }
   const [products, setProducts] = useState(seedProducts)
   const [categories, setCategories] = useState(seedCategories)
   const [customers, setCustomers] = useState(seedCustomers)
@@ -127,6 +151,7 @@ export function AppProvider({ children }) {
   const lowStock = useMemo(() => products.filter((p) => p.stock <= p.lowAt * 0.6 || p.stock === 0).sort((a, b) => a.stock / a.lowAt - b.stock / b.lowAt), [products])
 
   const value = {
+    shop, login, logout,
     lang, setLang, t, num, digits, taka, name, unitName, qty,
     products, productById, categories, customers,
     cart, cartItems, cartTotal, addToCart, setCartQty, clearCart, completeSale,

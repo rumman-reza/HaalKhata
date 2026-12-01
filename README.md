@@ -14,6 +14,7 @@ Small shopkeepers guess what to restock, so they run out of fast sellers and loc
 
 | Tab | What it does |
 |---|---|
+| **লগইন / নতুন একাউন্ট** (Login) | First screen. Mobile number + 4-digit PIN, or create an account (shop name, owner, shop type). Static: nothing is checked or saved; "শুধু ঘুরে দেখুন" skips straight into the demo. |
 | **বিক্রি** (Sales) | Picture grid of products with live stock counts. Tap to add; loose items (rice, lentils…) open an amount picker (¼ kg … or by taka). Cart bar → checkout. |
 | Checkout | Change quantities, pay **নগদ** (cash) or **বাকি** (credit to a customer), print a memo. |
 | **পণ্য** (Products) | Products grouped by category, add a category, **+ নতুন পণ্য** form (name, category, prices, unit, stock, low-stock alert, expiry). |

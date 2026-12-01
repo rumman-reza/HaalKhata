@@ -130,6 +130,7 @@ export function AppProvider({ children }) {
   }
 
   const addProduct = (p) => setProducts((ps) => [...ps, p])
+  const updateProduct = (id, patch) => setProducts((ps) => ps.map((p) => (p.id === id ? { ...p, ...patch } : p)))
   const addCategory = (c) => setCategories((cs) => [...cs, c])
   const addCustomer = (c) => setCustomers((cs) => [...cs, c])
   const receivePayment = (customerId, amount) =>
@@ -155,7 +156,7 @@ export function AppProvider({ children }) {
     lang, setLang, t, num, digits, taka, name, unitName, qty,
     products, productById, categories, customers,
     cart, cartItems, cartTotal, addToCart, setCartQty, clearCart, completeSale,
-    addProduct, addCategory, addCustomer, receivePayment,
+    addProduct, updateProduct, addCategory, addCustomer, receivePayment,
     orderExtras, toggleOrderExtra,
     lowStock, toast, showToast,
   }

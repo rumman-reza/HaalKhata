@@ -43,6 +43,10 @@ export function AppProvider({ children }) {
   const [customers, setCustomers] = useState(seedCustomers)
   const [cart, setCart] = useState({}) // { productId: qty }
   const [orderExtras, setOrderExtras] = useState([]) // trending items added to the order list
+  // Edits the shopkeeper made to the suggested order list: { productId: qty } (0 = removed).
+  const [orderEdits, setOrderEdits] = useState({})
+  const setOrderQty = (id, q) => setOrderEdits((e) => ({ ...e, [id]: Math.max(0, q) }))
+  const resetOrder = () => setOrderEdits({})
   const [toast, setToast] = useState(null)
 
   const t = useCallback(
@@ -175,7 +179,7 @@ export function AppProvider({ children }) {
     products, productById, categories, customers,
     cart, cartItems, cartTotal, addToCart, setCartQty, clearCart, completeSale,
     addProduct, updateProduct, addCategory, addCustomer, receivePayment,
-    orderExtras, toggleOrderExtra,
+    orderExtras, toggleOrderExtra, orderEdits, setOrderQty, resetOrder,
     lowStock, toast, showToast,
   }
 

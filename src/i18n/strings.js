@@ -212,6 +212,17 @@ export const bn = {
   salesListTitle: 'আজকের মেমো',
   noSalesToday: 'আজ এখনও কোনো বিক্রি হয়নি',
   profitNote: 'মুনাফা = বিক্রির দাম − কেনা দাম',
+  // order list (restock page)
+  orderMenuTitle: 'আমার অর্ডার তালিকা',
+  orderMenuHint: 'পরিমাণ বদলান, বাদ দিন বা নতুন পণ্য যোগ করুন',
+  addToOrder: 'পণ্য যোগ করুন',
+  printOrder: 'অর্ডার তালিকা প্রিন্ট করুন',
+  orderEmpty: 'তালিকায় কিছু নেই',
+  resetOrder: 'সাজেশন অনুযায়ী করুন',
+  removeItem: 'বাদ দিন',
+  trendingTag: 'ট্রেন্ডিং',
+  analysisTitle: 'বিশ্লেষণ ও গ্রাফ',
+  orderListTitle: 'অর্ডার তালিকা',
 }
 
 export const en = {
@@ -417,4 +428,15 @@ export const en = {
   salesListTitle: "Today's memos",
   noSalesToday: 'No sales yet today',
   profitNote: 'Profit = selling price − buying price',
+  // order list (restock page)
+  orderMenuTitle: 'My order list',
+  orderMenuHint: 'Change amounts, remove items or add new products',
+  addToOrder: 'Add product',
+  printOrder: 'Print order list',
+  orderEmpty: 'Nothing in the list',
+  resetOrder: 'Reset to suggestions',
+  removeItem: 'Remove',
+  trendingTag: 'Trending',
+  analysisTitle: 'Analysis & charts',
+  orderListTitle: 'Order list',
 }

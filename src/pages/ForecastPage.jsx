@@ -1,18 +1,21 @@
 import { useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   Area, Bar, BarChart, Cell, ComposedChart, Legend, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis, CartesianGrid,
 } from 'recharts'
-import { Sparkles, TrendingUp, PackageX, Target, Share2, CalendarHeart, Flame } from 'lucide-react'
+import { Sparkles, TrendingUp, PackageX, Target, Share2, CalendarHeart, Flame, Minus, Plus, Trash2, Printer } from 'lucide-react'
 import { useApp } from '../store/AppContext'
 import { dailySales, eidInDays, weekdaySales, productForecast, forecastAccuracy } from '../data/forecast'
-import { Card, PageTitle, ProductIcon, SampleTag, Segmented } from '../components/ui'
+import { Card, PageTitle, ProductIcon, SampleTag, Segmented, SearchBar, Sheet } from '../components/ui'
 
 // Colours shared by the charts (same as tailwind.config.js)
 const C = { ink: '#4E4744', sage: '#ABAA7A', sageLight: '#D9D8BC', mustard: '#F0C46A', alert: '#D64545', ok: '#4E9A5E', warn: '#F08A24' }
 
 export default function ForecastPage() {
-  const { t, name, num, taka, qty, productById, orderExtras, showToast, lang } = useApp()
+  const { t, name, num, taka, qty, unitName, productById, products, orderExtras, toggleOrderExtra, orderEdits, setOrderQty, resetOrder, shopTitle, showToast, lang, locale } = useApp()
   const [period, setPeriod] = useState(7)
+  const [pickerOpen, setPickerOpen] = useState(false)
+  const [pickerQuery, setPickerQuery] = useState('')
 
   const compact = (v) => (lang === 'bn' ? `${num(Math.round(v / 100) / 10)}হা` : `${Math.round(v / 100) / 10}k`)
 
@@ -45,7 +48,35 @@ export default function ForecastPage() {
   const enough = rows.filter((r) => r.buy === 0 && r.p.stock <= r.demand * 2.5)
   const overstock = rows.filter((r) => r.buy === 0 && r.p.stock > r.demand * 2.5)
   const stuckValue = overstock.reduce((s, r) => s + (r.p.stock - r.demand) * r.p.price, 0)
-  const estCost = toBuy.reduce((s, r) => s + r.buy * r.p.price * 0.88, 0)
+
+  // ---- editable order list: suggestions + the shopkeeper's edits + trending items ----
+  const suggested = Object.fromEntries(toBuy.map((r) => [r.p.id, r.buy]))
+  const lines = useMemo(() => {
+    const out = []
+    toBuy.forEach((r) => {
+      const q = orderEdits[r.p.id] ?? r.buy
+      if (q > 0) out.push({ key: r.p.id, p: r.p, qty: q })
+    })
+    Object.entries(orderEdits).forEach(([id, q]) => {
+      const p = productById(id)
+      if (q > 0 && p && !(id in suggested)) out.push({ key: id, p, qty: q })
+    })
+    orderExtras.forEach((x) => out.push({ key: `x:${x.id}`, p: { unit: 'pc', ...x }, qty: orderEdits[`x:${x.id}`] ?? 1, extra: x }))
+    return out
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [toBuy, orderEdits, orderExtras, productById])
+  // a product without a known buying price counts as 85% of its selling price
+  const estCost = lines.reduce((s, l) => s + l.qty * (l.p.cost ?? l.p.price * 0.85), 0)
+  const edited = Object.keys(orderEdits).length > 0
+
+  const pickable = products.filter(
+    (p) => !lines.some((l) => l.key === p.id) && (!pickerQuery.trim() || p.bn.includes(pickerQuery.trim()) || p.en.toLowerCase().includes(pickerQuery.trim().toLowerCase())),
+  )
+  const addProductToOrder = (p) => {
+    setOrderQty(p.id, suggested[p.id] ?? 1)
+    setPickerOpen(false)
+    setPickerQuery('')
+  }
 
   const busiest = weekdaySales.reduce((a, b) => (b.value > a.value ? b : a))
   const barData = rows
@@ -54,13 +85,11 @@ export default function ForecastPage() {
     .map((r) => ({ label: name(r.p), demand: r.demand, stock: r.p.stock }))
 
   const share = async () => {
-    const lines = [
-      `${t('listHeader')} (${t('days', num(period))})`,
-      ...toBuy.map((r) => `• ${name(r.p)} — ${qty(r.p, r.buy)}`),
-      ...orderExtras.map((x) => `• ${name(x)} (${t('addedFromTrending')})`),
+    const text = [
+      `${t('listHeader')} (${shopTitle})`,
+      ...lines.map((l) => `• ${name(l.p)} — ${qty(l.p, l.qty)}`),
       `${t('estCost')}: ${taka(estCost)}`,
-    ]
-    const text = lines.join('\n')
+    ].join('\n')
     try {
       if (navigator.share) await navigator.share({ text })
       else {
@@ -96,6 +125,108 @@ export default function ForecastPage() {
           <SampleTag />
         </div>
 
+        {/* What to buy */}
+        <section>
+          <h3 className="mb-2 text-xl font-bold">{t('whatToBuy')}</h3>
+          <ul className="space-y-2">
+            {[...toBuy, ...enough].map((r) => (
+              <BuyRow key={r.p.id} r={r} />
+            ))}
+          </ul>
+        </section>
+
+        {/* Editable order list */}
+        <section>
+          <h3 className="text-xl font-bold">{t('orderMenuTitle')}</h3>
+          <p className="mb-2 text-sm text-ink-soft">{t('orderMenuHint')}</p>
+          <Card className="!p-0">
+            {lines.length === 0 ? (
+              <p className="px-4 py-8 text-center text-ink-soft">{t('orderEmpty')}</p>
+            ) : (
+              <ul className="divide-y divide-sage-light/60">
+                {lines.map((l) => (
+                  <li key={l.key} className="flex items-center gap-2.5 p-3">
+                    <ProductIcon product={l.p} size="sm" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[16px] font-semibold">{name(l.p)}</p>
+                      {l.extra ? (
+                        <p className="flex items-center gap-1 text-xs font-bold text-warn">
+                          <Flame size={13} /> {t('trendingTag')}
+                        </p>
+                      ) : (
+                        <p className="text-sm text-ink-soft">{taka(l.p.cost ?? l.p.price * 0.85)} / {unitName(l.p.unit)}</p>
+                      )}
+                    </div>
+                    <div className="flex items-center rounded-xl border-2 border-sage-light">
+                      <button onClick={() => setOrderQty(l.key, l.qty - 1)} disabled={l.qty <= 1} className="p-2 disabled:opacity-30" aria-label="−">
+                        <Minus size={18} />
+                      </button>
+                      <span className="min-w-[34px] text-center text-[16px] font-bold">{num(l.qty)}</span>
+                      <button onClick={() => setOrderQty(l.key, l.qty + 1)} className="rounded-r-lg bg-mustard p-2" aria-label="+">
+                        <Plus size={18} />
+                      </button>
+                    </div>
+                    <button
+                      onClick={() => (l.extra ? toggleOrderExtra(l.extra) : setOrderQty(l.key, 0))}
+                      className="rounded-full p-1.5 text-alert active:bg-alert-light"
+                      aria-label={t('removeItem')}
+                    >
+                      <Trash2 size={20} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="flex items-center justify-between gap-2 border-t border-sage-light px-3 py-3">
+              <button onClick={() => setPickerOpen(true)} className="flex items-center gap-1.5 font-bold text-ok">
+                <Plus size={20} /> {t('addToOrder')}
+              </button>
+              {edited && (
+                <button onClick={resetOrder} className="text-sm font-bold text-sage-dark underline">
+                  {t('resetOrder')}
+                </button>
+              )}
+            </div>
+          </Card>
+
+          <div className="mt-3 flex items-center justify-between rounded-2xl bg-cream-dark px-4 py-3">
+            <span className="font-semibold">{t('estCost')}</span>
+            <span className="text-2xl font-bold">{taka(estCost)}</span>
+          </div>
+          <div className="mt-3 grid grid-cols-[1fr_auto] gap-2">
+            <button className="btn-primary" onClick={() => window.print()} disabled={lines.length === 0}>
+              <Printer size={22} /> {t('printOrder')}
+            </button>
+            <button onClick={share} disabled={lines.length === 0} className="flex items-center justify-center rounded-2xl border-2 border-sage px-4 text-ink active:bg-cream-dark" aria-label={t('shareList')}>
+              <Share2 size={24} />
+            </button>
+          </div>
+        </section>
+
+        {/* Overstock */}
+        {overstock.length > 0 && (
+          <Card className="border-2 border-alert/30 !bg-alert-light">
+            <h3 className="mb-2 flex items-center gap-2 text-lg font-bold text-alert">
+              <PackageX size={22} /> {t('overstockTitle')}
+            </h3>
+            <ul className="space-y-2">
+              {overstock.map((r) => (
+                <li key={r.p.id} className="flex items-center gap-3">
+                  <ProductIcon product={r.p} size="sm" />
+                  <div className="flex-1">
+                    <p className="font-semibold">{name(r.p)}</p>
+                    <p className="text-sm text-ink-soft">
+                      {t('stock')}: {qty(r.p, r.p.stock)} · {t('demandShort')}: {qty(r.p, r.demand)}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-lg font-bold text-alert">{t('stuck', taka(stuckValue))}</p>
+          </Card>
+        )}
+
+        <h3 className="pt-2 text-xl font-bold">{t('analysisTitle')}</h3>
         {/* Summary */}
         <div className="grid grid-cols-3 gap-2">
           <Stat icon={TrendingUp} color="text-warn" bg="bg-warn-light" label={t('sellNext', num(period))} value={taka(nextSales)} />
@@ -185,63 +316,42 @@ export default function ForecastPage() {
             </ResponsiveContainer>
           </div>
         </Card>
-
-        {/* What to buy */}
-        <section>
-          <h3 className="mb-2 text-xl font-bold">{t('whatToBuy')}</h3>
-          <ul className="space-y-2">
-            {[...toBuy, ...enough].map((r) => (
-              <BuyRow key={r.p.id} r={r} />
-            ))}
-          </ul>
-        </section>
-
-        {orderExtras.length > 0 && (
-          <Card className="!bg-warn-light">
-            <h3 className="mb-2 flex items-center gap-2 font-bold text-warn">
-              <Flame size={18} /> {t('addedFromTrending')}
-            </h3>
-            <ul className="space-y-1">
-              {orderExtras.map((x) => (
-                <li key={x.id} className="flex items-center gap-2 font-semibold">
-                  <span className="text-2xl">{x.emoji}</span> {name(x)}
-                </li>
-              ))}
-            </ul>
-          </Card>
-        )}
-
-        {/* Overstock */}
-        {overstock.length > 0 && (
-          <Card className="border-2 border-alert/30 !bg-alert-light">
-            <h3 className="mb-2 flex items-center gap-2 text-lg font-bold text-alert">
-              <PackageX size={22} /> {t('overstockTitle')}
-            </h3>
-            <ul className="space-y-2">
-              {overstock.map((r) => (
-                <li key={r.p.id} className="flex items-center gap-3">
-                  <ProductIcon product={r.p} size="sm" />
-                  <div className="flex-1">
-                    <p className="font-semibold">{name(r.p)}</p>
-                    <p className="text-sm text-ink-soft">
-                      {t('stock')}: {qty(r.p, r.p.stock)} · {t('demandShort')}: {qty(r.p, r.demand)}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-3 text-lg font-bold text-alert">{t('stuck', taka(stuckValue))}</p>
-          </Card>
-        )}
-
-        <div className="flex items-center justify-between rounded-2xl bg-cream-dark px-4 py-3">
-          <span className="font-semibold">{t('estCost')}</span>
-          <span className="text-2xl font-bold">{taka(estCost)}</span>
-        </div>
-        <button className="btn-primary" onClick={share}>
-          <Share2 size={22} /> {t('shareList')}
-        </button>
       </div>
+
+      <Sheet open={pickerOpen} onClose={() => setPickerOpen(false)} title={t('addToOrder')}>
+        <SearchBar value={pickerQuery} onChange={setPickerQuery} placeholder={t('searchProducts')} />
+        <ul className="no-scrollbar mt-3 max-h-[50vh] space-y-1.5 overflow-y-auto">
+          {pickable.map((p) => (
+            <li key={p.id}>
+              <button onClick={() => addProductToOrder(p)} className="flex w-full items-center gap-3 rounded-xl bg-cream px-3 py-2 text-left active:bg-cream-dark">
+                <ProductIcon product={p} size="sm" />
+                <span className="flex-1 font-semibold">{name(p)}</span>
+                <Plus size={20} className="text-ok" />
+              </button>
+            </li>
+          ))}
+          {pickable.length === 0 && <li className="py-6 text-center text-ink-soft">{t('noProducts')}</li>}
+        </ul>
+      </Sheet>
+
+      {createPortal(
+        <div className="print-only font-sans text-[16px]">
+          <h1 className="text-center text-2xl font-bold">{shopTitle}</h1>
+          <p className="text-center text-lg font-bold">{t('orderListTitle')}</p>
+          <p className="mb-4 text-center text-sm">{new Date().toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+          {lines.map((l) => (
+            <div key={l.key} className="flex justify-between gap-4 border-b border-dashed border-gray-400 py-1.5">
+              <span>☐ {name(l.p)}</span>
+              <span className="font-bold">{qty(l.p, l.qty)}</span>
+            </div>
+          ))}
+          <p className="mt-4 flex justify-between text-lg font-bold">
+            <span>{t('estCost')}</span>
+            <span>{taka(estCost)}</span>
+          </p>
+        </div>,
+        document.body,
+      )}
     </div>
   )
 }

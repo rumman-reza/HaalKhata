@@ -1,0 +1,72 @@
+@import '@fontsource/noto-sans-bengali/400.css';
+@import '@fontsource/noto-sans-bengali/600.css';
+@import '@fontsource/noto-sans-bengali/700.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-sage-light font-sans text-ink antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl bg-cream-light shadow-card;
+  }
+  .chip {
+    @apply shrink-0 rounded-full border-2 px-4 py-1.5 text-[15px] font-semibold transition-colors;
+  }
+  .chip-on {
+    @apply border-sage bg-sage text-white;
+  }
+  .chip-off {
+    @apply border-sage-light bg-cream-light text-ink;
+  }
+  .btn-primary {
+    @apply flex w-full items-center justify-center gap-2 rounded-2xl bg-mustard py-4 text-lg font-bold text-ink shadow-card active:bg-mustard-dark;
+  }
+  .input {
+    @apply w-full rounded-xl border-2 border-sage-light bg-cream-light px-4 py-3 text-lg outline-none focus:border-sage;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+.animate-slide-up {
+  animation: slide-up 0.2s ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-in {
+  animation: fade-in 0.15s ease-out;
+}

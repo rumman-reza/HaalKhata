@@ -10,6 +10,7 @@ import TrendingPage from './pages/TrendingPage'
 import BakiPage from './pages/BakiPage'
 import CustomerPage from './pages/CustomerPage'
 import AuthPage from './pages/AuthPage'
+import TodayPage from './pages/TodayPage'
 
 // HashRouter keeps routing working on any static host (GitHub Pages, Netlify, Vercel).
 export default function App() {
@@ -21,6 +22,7 @@ export default function App() {
           <Route element={<Layout />}>
             <Route path="/" element={<SalesPage />} />
             <Route path="/checkout" element={<CheckoutPage />} />
+            <Route path="/today" element={<TodayPage />} />
             <Route path="/products" element={<ProductsPage />} />
             <Route path="/products/new" element={<AddProductPage />} />
             <Route path="/restock" element={<ForecastPage />} />

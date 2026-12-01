@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { AlertTriangle, ChevronDown, ChevronRight, ShoppingBag, Package, TrendingUp, Flame, UserRound, BarChart3, LogOut } from 'lucide-react'
+import { AlertTriangle, ChevronDown, ChevronRight, ShoppingBag, Package, TrendingUp, Flame, UserRound, BarChart3, LogOut, Store, CalendarDays } from 'lucide-react'
 import { useApp } from '../store/AppContext'
 import { LangToggle } from './ui'
 
@@ -16,6 +16,7 @@ export default function Layout() {
   return (
     <div className="mx-auto flex h-full max-w-[430px] flex-col bg-cream shadow-2xl">
       <Header />
+      <ShopBar />
       <LowStockStrip />
       <main className="no-scrollbar relative flex-1 overflow-y-auto">
         <Outlet />
@@ -39,6 +40,29 @@ function Header() {
         </button>
       </div>
     </header>
+  )
+}
+
+// Shop name on the left, today's date on the right. Tap to open today's summary.
+function ShopBar() {
+  const { shopTitle, locale } = useApp()
+  const navigate = useNavigate()
+  const date = new Date().toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })
+  return (
+    <button
+      onClick={() => navigate('/today')}
+      className="flex w-full items-center justify-between gap-3 border-b border-sage-light bg-cream-light px-4 py-2.5 text-left active:bg-cream-dark"
+    >
+      <span className="flex min-w-0 items-center gap-2 text-[17px] font-bold">
+        <Store size={20} className="shrink-0 text-sage-dark" />
+        <span className="truncate">{shopTitle}</span>
+      </span>
+      <span className="flex shrink-0 items-center gap-1.5 text-[15px] font-semibold text-ink-soft">
+        <CalendarDays size={18} />
+        {date}
+        <ChevronRight size={18} />
+      </span>
+    </button>
   )
 }
 

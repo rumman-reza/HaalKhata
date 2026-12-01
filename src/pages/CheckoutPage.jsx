@@ -173,7 +173,7 @@ export function NewCustomerSheet({ open, onClose, onSave }) {
 }
 
 function SaleDone({ done, onMemo, memoOpen, closeMemo }) {
-  const { t, name, taka, qty, shop } = useApp()
+  const { t, name, taka, qty, shopTitle } = useApp()
   const navigate = useNavigate()
   return (
     <div className="flex flex-col items-center px-6 py-14 text-center">
@@ -195,7 +195,7 @@ function SaleDone({ done, onMemo, memoOpen, closeMemo }) {
 
       <Sheet open={memoOpen} onClose={closeMemo} title={t('memo')}>
         <div className="rounded-2xl border-2 border-dashed border-sage p-4 text-left font-mono text-[15px]">
-          <p className="text-center font-sans text-lg font-bold">{shop?.shopName || t('memoShop')}</p>
+          <p className="text-center font-sans text-lg font-bold">{shopTitle}</p>
           <p className="mb-3 text-center font-sans text-sm text-ink-soft">{new Date().toLocaleDateString('en-GB')}</p>
           {done.items.map((i) => (
             <div key={i.product.id} className="flex justify-between gap-2 font-sans">

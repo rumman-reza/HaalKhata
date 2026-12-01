@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState } fro
 import { bn, en } from '../i18n/strings'
 import { products as seedProducts, categories as seedCategories, units } from '../data/products'
 import { customers as seedCustomers } from '../data/customers'
+import { makeTodaySales } from '../data/sales'
 
 // In-memory app state for the static mockup.
 // Nothing is saved: refreshing the page resets everything to the sample data.
@@ -36,6 +37,8 @@ export function AppProvider({ children }) {
     }
   }
   const [products, setProducts] = useState(seedProducts)
+  const [sales, setSales] = useState(makeTodaySales)
+  const [payments, setPayments] = useState([])
   const [categories, setCategories] = useState(seedCategories)
   const [customers, setCustomers] = useState(seedCustomers)
   const [cart, setCart] = useState({}) // { productId: qty }
@@ -100,6 +103,18 @@ export function AppProvider({ children }) {
   const completeSale = ({ mode, customerId }) => {
     const total = Math.round(cartTotal)
     const summary = cartItems.map((i) => i.product)
+    // Keep price and cost as they were at the moment of sale (a missing cost counts as 85% of price).
+    setSales((ss) => [
+      ...ss,
+      {
+        id: `s-${Date.now()}`,
+        at: Date.now(),
+        mode,
+        customerId,
+        total,
+        items: cartItems.map((i) => ({ id: i.product.id, qty: i.qty, price: i.product.price, cost: i.product.cost ?? Math.round(i.product.price * 0.85) })),
+      },
+    ])
     setProducts((ps) =>
       ps.map((p) => (cart[p.id] ? { ...p, stock: Math.max(0, Math.round((p.stock - cart[p.id]) * 1000) / 1000) } : p)),
     )
@@ -133,7 +148,8 @@ export function AppProvider({ children }) {
   const updateProduct = (id, patch) => setProducts((ps) => ps.map((p) => (p.id === id ? { ...p, ...patch } : p)))
   const addCategory = (c) => setCategories((cs) => [...cs, c])
   const addCustomer = (c) => setCustomers((cs) => [...cs, c])
-  const receivePayment = (customerId, amount) =>
+  const receivePayment = (customerId, amount) => {
+    setPayments((ps) => [...ps, { id: `pay-${Date.now()}`, at: Date.now(), customerId, amount }])
     setCustomers((cs) =>
       cs.map((c) =>
         c.id === customerId
@@ -146,13 +162,15 @@ export function AppProvider({ children }) {
           : c,
       ),
     )
+  }
   const toggleOrderExtra = (item) =>
     setOrderExtras((xs) => (xs.some((x) => x.id === item.id) ? xs.filter((x) => x.id !== item.id) : [...xs, item]))
 
   const lowStock = useMemo(() => products.filter((p) => p.stock <= p.lowAt * 0.6 || p.stock === 0).sort((a, b) => a.stock / a.lowAt - b.stock / b.lowAt), [products])
 
   const value = {
-    shop, login, logout,
+    shop, shopTitle: shop?.shopName || t('memoShop'), login, logout,
+    sales, payments, locale,
     lang, setLang, t, num, digits, taka, name, unitName, qty,
     products, productById, categories, customers,
     cart, cartItems, cartTotal, addToCart, setCartQty, clearCart, completeSale,

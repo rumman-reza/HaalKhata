@@ -1,29 +1,59 @@
 # হালখাতা · Haalkhata
 
-**AI demand forecasting and shop ledger for Bangladesh's neighbourhood grocery shops (mudi dokan).**
+**A Bangla-first sales book that tells small shopkeepers what to buy, how much, and what to skip.**
 
-Aethermind 2026 · Category 2.3 Daily Goods (FMCG) & Retail
+Aethermind 2026 · Daily Goods (FMCG) & Retail
 
-Small shopkeepers guess what to restock, so they run out of fast sellers and lock cash in slow ones. Haalkhata records every sale with a tap, keeps the baki (credit) ledger, and turns that sales history into a plain-language forecast: what to buy, how much, and what not to buy.
+![Haalkhata screens: sales, what to buy, order list, today's summary, baki ledger](docs/screens.png)
 
-> ⚠️ **Round 1 static mockup.** This repository currently contains only a frontend UI prototype.
-> Every number, product, customer, chart and forecast shown is **hand-written sample data** (see `src/data/`).
-> There is no backend, database, API or AI/ML code yet. Those are built during the official build phase (from 11 Dec 2026, 12:00 PM), as the rules require.
+> **Status: Round 1 static mockup.** The screens are real and clickable, but every product, customer, chart and forecast is hand-written sample data. There is no backend, database or AI/ML code yet. That is built in the build phase (from 11 Dec 2026), as the competition rules require.
 
-## Screens
+## The problem
 
-| Tab | What it does |
-|---|---|
-| **লগইন / নতুন একাউন্ট** (Login) | First screen. Mobile number + 4-digit PIN, or create an account (shop name, owner, shop type). Static: nothing is checked or saved; "শুধু ঘুরে দেখুন" skips straight into the demo. |
-| **বিক্রি** (Sales) | Picture grid of products with live stock counts. Tap to add; loose items (rice, lentils…) open an amount picker (¼ kg … or by taka). Cart bar → checkout. |
-| Checkout | Change quantities, pay **নগদ** (cash) or **বাকি** (credit to a customer), print a memo. |
-| **পণ্য** (Products) | Products grouped by category, add a category, **+ নতুন পণ্য** form (name, category, prices, unit, stock, low-stock alert, expiry). |
-| **মাল অর্ডার** (Demand forecast) | Past vs forecast sales chart with Eid marker, busiest weekday, demand vs stock per product, "what to buy" list with reasons, overstock warning, shareable order list. |
-| **ট্রেন্ডিং** (Trending) | What's selling in nearby shops (anonymised), with growth, "in your shop / not in your shop", add to order list. |
-| **বাকি** (Baki) | Credit ledger: total due, customers sorted by amount or age, overdue in red; customer page with call, SMS reminder and "payment received". |
-| Header | বাং / EN toggle and a low-stock alert strip that opens a dropdown. |
+Neighbourhood shops (*mudi dokan*) decide what to restock from memory and guesswork. Fast sellers run out and sales are lost. Slow sellers pile up, locking cash and shelf space and risking expiry. Credit (*baki*) lives in a paper notebook, and there is no clear picture of what a day earned.
 
-State lives in memory, so a sale reduces stock and a baki sale adds to the customer's due, but **refreshing resets everything**.
+## Our idea
+
+Haalkhata is the digital *hishab khata* a shopkeeper will actually use, and it turns that daily habit into better buying decisions.
+
+1. **Log every sale with a tap.** Picture buttons, Bangla numbers, no typing.
+2. **Sales become data.** Stock, profit and baki stay up to date as a side effect.
+3. **Data becomes a plain-language forecast.** "Buy 25 kg rice, demand rises before Eid." "Don't buy lentils, you already have enough."
+4. **Better orders mean more profit.** Less cash stuck in dead stock, fewer empty shelves.
+
+New shops have no history, so forecasts start from anonymised patterns of similar nearby shops and become personal as the shop's own sales build up.
+
+Supports SDG 12 (Responsible Consumption and Production) by cutting overstock and waste, and SDG 8 (Decent Work and Economic Growth) by raising small-shop profit.
+
+## Key features
+
+**AI restock advice (মাল অর্ডার)**
+- "What to buy" list with the quantity and a one-line reason for each product, aimed at maximum profit
+- "Don't buy now" warning for overstocked items, with the cash they lock up
+- Editable order list: change amounts, remove items, add products, then print or share it
+- Past vs forecast sales chart with the Eid effect, busiest weekday, and demand vs stock
+
+**Fast selling**
+- Picture grid with live stock counts and low-stock alerts
+- Loose goods (rice, lentils, oil) sold by weight or by taka
+- Cash or baki checkout and a printable memo
+
+**Money at a glance**
+- Daily summary (আজকের হিসাব): total sales, profit, cash in hand, everything sold
+- Open any past day to see its numbers
+- Baki ledger: who owes what, overdue customers in red, SMS reminder, payment received
+
+**Built for first-time smartphone users**
+- Bangla first, with a one-tap English switch, Bangla digits and large touch targets
+- Mobile number plus 4-digit PIN instead of passwords
+- Trending nearby: what other shops (anonymised) are selling more of, added to the order list in one tap
+
+## How the forecast will work (planned for the build phase)
+
+- Models made for items that sell on some days and not others (Croston/TSB), plus gradient boosting for richer patterns
+- Features from the Bangladeshi calendar: Eid, salary days, weekdays, weather
+- Cold start from pooled data of similar shops
+- Orders sized to the shopkeeper's budget, not only to demand
 
 ## Run it
 
@@ -31,38 +61,16 @@ Requires [Node.js](https://nodejs.org) 20 or newer.
 
 ```bash
 npm install
-npm run dev        # open the printed http://localhost:5173 link
-npm run build      # production build into dist/
+npm run dev
 ```
 
-Best viewed in a phone-sized window (Chrome DevTools → device toolbar → 390 × 844).
+Open the printed link in a phone-sized window (Chrome DevTools → device toolbar → 390 × 844). Choose "শুধু ঘুরে দেখুন" on the first screen to skip login. State is kept in memory, so refreshing resets the sample data.
 
-## Deploy (public mockup link)
+## Tools and AI disclosure
 
-**Vercel:** import the GitHub repo → framework *Vite* → deploy. 
-**Netlify:** build command `npm run build`, publish directory `dist`. 
-Routing uses `HashRouter`, so it works on any static host (including GitHub Pages) without extra config.
-
-## Project structure
-
-```
-src/
-  pages/        one file per screen
-  components/   Layout (header, low-stock strip, bottom nav, toast), shared UI
-  data/         SAMPLE data: products, customers, forecast, trending
-  i18n/         strings.js — every Bangla and English string
-  store/        AppContext — in-memory state and helpers (Bangla digits, taka formatting)
-```
-
-To add text, add the same key to both `bn` and `en` in `src/i18n/strings.js`.
-Theme colours are in `tailwind.config.js` (cream `#FBF0DC`, sage `#ABAA7A`, mustard `#F0C46A`, ink `#4E4744`).
-
-## Tools, libraries and AI disclosure
-
-As required by rule 7.2:
-
-- **AI assistance:** Claude (Anthropic) was used to help write this frontend code and the sample data. UI design drafts were explored with Canva's AI design generator. No AI-generated images are used in the app; product pictures are standard emoji.
-- **Libraries (open source):** React, Vite, React Router, Tailwind CSS, Recharts, lucide-react icons, Noto Sans Bengali font (via @fontsource, SIL Open Font License).
+- **AI assistance:** Claude (Anthropic) helped write the frontend code and sample data. Canva's AI design generator was used to explore early UI drafts. The app contains no AI-generated images; product pictures are standard emoji, and `docs/screens.png` is a screenshot of the app.
+- **Open-source libraries:** React, Vite, React Router, Tailwind CSS, Recharts, lucide-react, Noto Sans Bengali (SIL Open Font License).
+- **External APIs:** none.
 
 ## License
 
